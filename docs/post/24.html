@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://yeyangchen2009.github.io/post/24.html">
 <meta property="og:image" content="https://yeyangchen2009.github.io/og.png">
 <title>G15｜Mermaid 翻车记：自动检测按需加载，顺手给 Gmeek 提个 PR</title>
-<link href="//unpkg.com/@wooorm/starry-night@2.1.1/style/both.css" rel="stylesheet" />
+
 
 
 </head>
@@ -122,7 +122,8 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <li>把 <code class="notranslate">mermaid.min.js</code> 和 30 行的 <code class="notranslate">mermaid-init.js</code> 放进 <code class="notranslate">static/</code>；</li>
 <li><strong>只有含图的文章</strong>，在正文最后一行用 <a href="/post/12.html">G06</a> 教过的隐藏 JSON 挂载：</li>
 </ol>
-<div class="highlight highlight-text-html-basic"><pre class="notranslate"><span class="pl-c">&lt;!-- ##{"script":"&lt;script src='/mermaid.min.js'&gt;&lt;/script&gt;&lt;script src='/mermaid-init.js'&gt;&lt;/script&gt;"}## --&gt;</span></pre></div>
+<pre lang="html" class="notranslate"><code class="notranslate">&lt;!-- ##{"script":"&lt;script src='/mermaid.min.js'&gt;&lt;/script&gt;&lt;script src='/mermaid-init.js'&gt;&lt;/script&gt;"}## --&gt;
+</code></pre>
 <ol start="3">
 <li>Gmeek 构建时解析这最后一行，把脚本只注入这一篇。</li>
 </ol>
@@ -135,40 +136,44 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <p>榜样其实就在框架里：数学公式从不需要作者挂任何脚本。Gmeek 在构建期扫描到 GFM 产物里的 <code class="notranslate">math-renderer</code> 标签，就自动给这一页注入 MathJax（<a href="https://github.com/Meekdai/Gmeek/blob/main/Gmeek.py#L153-L181">Gmeek.py:158 附近的注入逻辑</a>）。作者写 <code class="notranslate">$E=mc^2$</code> 就够了，剩下的框架兜底。mermaid 缺的就是同样的待遇。</p>
 <h2>三、修复：把"记得挂脚本"改成"插件自己检测"</h2>
 <p>给上游提"构建期内建 mermaid"当然是一条路（后来也确实提了，见第六节），但远水解不了近渴，而且插件机制完全够用——把检测时机从构建期挪到浏览器端即可。新插件 <code class="notranslate">static/plugins/GmeekMermaid.js</code> 的工作流：</p>
-<div class="highlight highlight-source-mermaid"><pre class="notranslate">%%<span class="pl-s1">{init<span class="pl-k">:</span> {<span class="pl-s"><span class="pl-pds">'</span>theme<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>dark<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>themeVariables<span class="pl-pds">'</span></span><span class="pl-k">:</span>{<span class="pl-s"><span class="pl-pds">'</span>background<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#0d1117<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>primaryColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#1f6feb<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>primaryTextColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#ffffff<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>primaryBorderColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#79c0ff<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>secondaryColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#21262d<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>tertiaryColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#30363d<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>lineColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#8b949e<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>textColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#e6edf3<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>clusterBkg<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#161b22<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>clusterBorder<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#58a6ff<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>edgeLabelBackground<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#21262d<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>fontSize<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>15px<span class="pl-pds">'</span></span>}}}</span>%%
-<span class="pl-k">flowchart</span> <span class="pl-c1">TD</span>
-    <span class="pl-ent">A</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>文章页加载，GmeekMermaid 启动<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span> <span class="pl-k">--&gt;</span> <span class="pl-ent">B</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">{</span></span><span class="pl-s"><span class="pl-pds">"</span>页面存在&lt;<span class="pl-ent">br</span>/&gt;highlight-source-mermaid 块？<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">}</span></span></span>
-    <span class="pl-ent">B</span> <span class="pl-k">--&gt;</span><span class="pl-k">|</span><span class="pl-s">"不存在（0 块）"</span><span class="pl-k">|</span> <span class="pl-ent">X</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>立即 return&lt;<span class="pl-ent">br</span>/&gt;零开销退出<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">B</span> <span class="pl-k">--&gt;</span><span class="pl-k">|</span><span class="pl-s">"存在"</span><span class="pl-k">|</span> <span class="pl-ent">C</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>提取 pre.textContent 源码&lt;<span class="pl-ent">br</span>/&gt;替换为 .mermaid-wrap 容器<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">C</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">D</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">{</span></span><span class="pl-s"><span class="pl-pds">"</span>window.mermaid&lt;<span class="pl-ent">br</span>/&gt;已存在？<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">}</span></span></span>
-    <span class="pl-ent">D</span> <span class="pl-k">--&gt;</span><span class="pl-k">|</span><span class="pl-s">"否：常见路径"</span><span class="pl-k">|</span> <span class="pl-ent">E</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>动态插入 script&lt;<span class="pl-ent">br</span>/&gt;加载 /mermaid.min.js（约 3.5MB）<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">D</span> <span class="pl-k">--&gt;</span><span class="pl-k">|</span><span class="pl-s">"是：兼容旧的手动挂载"</span><span class="pl-k">|</span> <span class="pl-ent">F</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>mermaid.initialize&lt;<span class="pl-ent">br</span>/&gt;+ mermaid.run(nodes)<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">E</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">F</span>
-    <span class="pl-ent">F</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">G</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>图表渲染完成<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">H</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>点击「切换主题」按钮<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span> <span class="pl-k">-.-&gt;</span><span class="pl-k">|</span><span class="pl-s">"延迟 100ms 重绘&lt;br/&gt;rendering 锁防重入"</span><span class="pl-k">|</span> <span class="pl-ent">F</span></pre></div>
+<pre lang="mermaid" class="notranslate"><code class="notranslate">%%{init: {'theme':'dark','themeVariables':{'background':'#0d1117','primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#79c0ff','secondaryColor':'#21262d','tertiaryColor':'#30363d','lineColor':'#8b949e','textColor':'#e6edf3','clusterBkg':'#161b22','clusterBorder':'#58a6ff','edgeLabelBackground':'#21262d','fontSize':'15px'}}}%%
+flowchart TD
+    A["文章页加载，GmeekMermaid 启动"] --&gt; B{"页面存在&lt;br/&gt;highlight-source-mermaid 块？"}
+    B --&gt;|"不存在（0 块）"| X["立即 return&lt;br/&gt;零开销退出"]
+    B --&gt;|"存在"| C["提取 pre.textContent 源码&lt;br/&gt;替换为 .mermaid-wrap 容器"]
+    C --&gt; D{"window.mermaid&lt;br/&gt;已存在？"}
+    D --&gt;|"否：常见路径"| E["动态插入 script&lt;br/&gt;加载 /mermaid.min.js（约 3.5MB）"]
+    D --&gt;|"是：兼容旧的手动挂载"| F["mermaid.initialize&lt;br/&gt;+ mermaid.run(nodes)"]
+    E --&gt; F
+    F --&gt; G["图表渲染完成"]
+    H["点击「切换主题」按钮"] -.-&gt;|"延迟 100ms 重绘&lt;br/&gt;rendering 锁防重入"| F
+</code></pre>
 <p>几个关键设计决策，挨个交代。</p>
 <h3>0 块立即退出：3.5MB 的经济学</h3>
 <p>插件挂进 config 的 <code class="notranslate">script</code> 字段后，<strong>每篇文章和固定页都会加载它</strong>。但插件本体只有几 KB，真正的大头是 mermaid 引擎。所以入口第一行就是检测：</p>
-<div class="highlight highlight-source-js"><pre class="notranslate"><span class="pl-k">var</span> <span class="pl-s1">nodes</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">querySelectorAll</span><span class="pl-kos">(</span><span class="pl-s">'div.highlight-source-mermaid'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-<span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-c1">!</span><span class="pl-s1">nodes</span><span class="pl-kos">.</span><span class="pl-c1">length</span><span class="pl-kos">)</span> <span class="pl-k">return</span><span class="pl-kos">;</span></pre></div>
+<pre lang="javascript" class="notranslate"><code class="notranslate">var nodes = document.querySelectorAll('div.highlight-source-mermaid');
+if (!nodes.length) return;
+</code></pre>
 <p>纯文字文章、About 页、归档页，插件在解析阶段就退出了，绝不会去碰那 3.5MB。这是从 <a href="/post/13.html">G07</a> 就立的规矩——按需付费，一点都不能破。</p>
 <h3>为什么选 <code class="notranslate">highlight-source-mermaid</code></h3>
 <p><a href="/post/13.html">G07</a> 已经实测过 GitHub markdown API 的脾气：<code class="notranslate">```mermaid</code> 围栏块在网页编辑器里能出图，但对外的渲染 API 很克制，只做语法高亮，产物固定是：</p>
-<div class="highlight highlight-text-html-basic"><pre class="notranslate"><span class="pl-kos">&lt;</span><span class="pl-ent">div</span> <span class="pl-c1">class</span>="<span class="pl-s">highlight highlight-source-mermaid</span>"<span class="pl-kos">&gt;</span>
-  <span class="pl-kos">&lt;</span><span class="pl-ent">pre</span> <span class="pl-c1">class</span>="<span class="pl-s">notranslate</span>"<span class="pl-kos">&gt;</span><span class="pl-kos">&lt;</span><span class="pl-ent">code</span><span class="pl-kos">&gt;</span>flowchart LR ...<span class="pl-kos">&lt;/</span><span class="pl-ent">code</span><span class="pl-kos">&gt;</span><span class="pl-kos">&lt;/</span><span class="pl-ent">pre</span><span class="pl-kos">&gt;</span>
-<span class="pl-kos">&lt;/</span><span class="pl-ent">div</span><span class="pl-kos">&gt;</span></pre></div>
+<pre lang="html" class="notranslate"><code class="notranslate">&lt;div class="highlight highlight-source-mermaid"&gt;
+  &lt;pre class="notranslate"&gt;&lt;code&gt;flowchart LR ...&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+</code></pre>
 <p>这个类名就是最可靠的探测信号，不依赖正文写法，老文章新文章一视同仁。取出 <code class="notranslate">&lt;pre&gt;</code> 的 <code class="notranslate">textContent</code> 再剥掉首尾空行，就是干净的图表源码。</p>
 <h3>动态加载的时序：Promise 包 onload</h3>
 <p>3.5MB 的脚本必须在确认有图之后才插入 <code class="notranslate">&lt;script&gt;</code>，而插入之后不能立刻渲染——脚本还没下载执行完。标准做法是用 Promise 包一下 <code class="notranslate">onload</code>/<code class="notranslate">onerror</code>，加载成功再进渲染流程，失败只 <code class="notranslate">console.error</code>，不连累页面其他功能。</p>
 <h3>mermaid v11 的新 API 与两个参数</h3>
 <p>mermaid 10 以后的推荐用法不再是老教程里随处可见的 <code class="notranslate">mermaid.init()</code>，而是显式初始化 + 定点渲染：</p>
-<div class="highlight highlight-source-js"><pre class="notranslate"><span class="pl-s1">mermaid</span><span class="pl-kos">.</span><span class="pl-en">initialize</span><span class="pl-kos">(</span><span class="pl-kos">{</span>
-    <span class="pl-c1">startOnLoad</span>: <span class="pl-c1">false</span><span class="pl-kos">,</span>        <span class="pl-c">// 关掉自动扫描，渲染权在自己手里</span>
-    <span class="pl-c1">theme</span>: <span class="pl-en">currentTheme</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">,</span>     <span class="pl-c">// 'dark' 或 'default'</span>
-    <span class="pl-c1">securityLevel</span>: <span class="pl-s">'loose'</span><span class="pl-kos">,</span>    <span class="pl-c">// 允许图表标签里的 HTML</span>
-    <span class="pl-c1">flowchart</span>: <span class="pl-kos">{</span> <span class="pl-c1">htmlLabels</span>: <span class="pl-c1">true</span><span class="pl-kos">,</span> <span class="pl-c1">useMaxWidth</span>: <span class="pl-c1">true</span> <span class="pl-kos">}</span>
-<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-<span class="pl-k">await</span> <span class="pl-s1">mermaid</span><span class="pl-kos">.</span><span class="pl-en">run</span><span class="pl-kos">(</span><span class="pl-kos">{</span> <span class="pl-c1">nodes</span>: <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">querySelectorAll</span><span class="pl-kos">(</span><span class="pl-s">'.mermaid-wrap .mermaid'</span><span class="pl-kos">)</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<pre lang="javascript" class="notranslate"><code class="notranslate">mermaid.initialize({
+    startOnLoad: false,        // 关掉自动扫描，渲染权在自己手里
+    theme: currentTheme(),     // 'dark' 或 'default'
+    securityLevel: 'loose',    // 允许图表标签里的 HTML
+    flowchart: { htmlLabels: true, useMaxWidth: true }
+});
+await mermaid.run({ nodes: document.querySelectorAll('.mermaid-wrap .mermaid') });
+</code></pre>
 <p>两个参数值得单独说：</p>
 <ul>
 <li><strong><code class="notranslate">securityLevel: 'loose'</code></strong>：本站图表的节点文本里大量使用 <code class="notranslate">&lt;br/&gt;</code> 换行（比如 G13 的分页算法图）。默认的 <code class="notranslate">strict</code> 会把这些标签当纯文本转义显示，loose 才放行；</li>
@@ -176,98 +181,100 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 </ul>
 <h3>三态主题：跟着 data-color-mode 走，重绘加锁</h3>
 <p>Gmeek 是亮 → 暗 → 跟随系统三态，老 <a href="/post/14.html">G08</a> 起本站插件就立下规矩：只认 <code class="notranslate">html[data-color-mode]</code>，不用 <code class="notranslate">prefers-color-scheme</code>（手动暗色 + 系统亮色时媒体查询会失配，官方 <a href="https://github.com/Meekdai/Gmeek/issues/196" data-hovercard-type="issue" data-hovercard-url="/Meekdai/Gmeek/issues/196/hovercard">issue #196</a> 有完整讨论）。mermaid 的主题是渲染时烤进 SVG 的，没法靠 CSS 变量自动换肤，只能监听主题按钮、点一下重画一遍：</p>
-<div class="highlight highlight-source-js"><pre class="notranslate"><span class="pl-k">var</span> <span class="pl-s1">switchBtn</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">querySelector</span><span class="pl-kos">(</span><span class="pl-s">'[title="切换主题"]'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-<span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">switchBtn</span><span class="pl-kos">)</span> <span class="pl-s1">switchBtn</span><span class="pl-kos">.</span><span class="pl-en">addEventListener</span><span class="pl-kos">(</span><span class="pl-s">'click'</span><span class="pl-kos">,</span> <span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span> <span class="pl-en">setTimeout</span><span class="pl-kos">(</span><span class="pl-s1">draw</span><span class="pl-kos">,</span> <span class="pl-c1">100</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<pre lang="javascript" class="notranslate"><code class="notranslate">var switchBtn = document.querySelector('[title="切换主题"]');
+if (switchBtn) switchBtn.addEventListener('click', function () { setTimeout(draw, 100); });
+</code></pre>
 <p>延迟 100ms 是等按钮的三态切换把 <code class="notranslate">data-color-mode</code> 改完；另外 <code class="notranslate">draw()</code> 开头有一把 <code class="notranslate">rendering</code> 布尔锁，防止快速连点导致两场渲染并发、mermaid 报"图正在渲染"的警告。</p>
 <h3>兼容旧的手动挂载</h3>
 <p>万一哪篇文章仍保留着 G07 式的末行 JSON，页面上 <code class="notranslate">window.mermaid</code> 已经存在，插件就不重复加载引擎，直接进入渲染。两套机制可以平滑交接，这也是 <a href="/post/13.html">G07</a> 的末行 JSON 后来能够从容删除的原因——新插件在场，旧挂载只是多余、不会冲突。</p>
 <h2>四、完整源码</h2>
 <p><code class="notranslate">static/plugins/GmeekMermaid.js</code>，85 行，零依赖（外层用四个反引号围栏，是因为源码注释里本身出现了三反引号的 mermaid 标记）：</p>
-<div class="highlight highlight-source-js"><pre class="notranslate"><span class="pl-c">/* GmeekMermaid —— mermaid 图表自动检测、按需加载</span>
-<span class="pl-c"> * 作用域：config 的 script 只注入文章页/固定页；插件先查</span>
-<span class="pl-c"> *         div.highlight-source-mermaid（GitHub markdown API 对</span>
-<span class="pl-c"> *         ```mermaid 围栏块的高亮产物），没有图表立即退出，零开销。</span>
-<span class="pl-c"> * 有图表才动态加载 /mermaid.min.js（约 3.5MB，仅含图文章承担），</span>
-<span class="pl-c"> * 随后提取源码、按站点明暗主题渲染；切换主题自动重绘。</span>
-<span class="pl-c"> * 兼容旧的手动挂载（文章末行 JSON 自行引入 mermaid.min.js 的情形）：</span>
-<span class="pl-c"> * 全局 mermaid 已存在则直接渲染、不重复加载。</span>
-<span class="pl-c"> */</span>
-<span class="pl-kos">(</span><span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-    <span class="pl-k">var</span> <span class="pl-s1">nodes</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">querySelectorAll</span><span class="pl-kos">(</span><span class="pl-s">'div.highlight-source-mermaid'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-    <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-c1">!</span><span class="pl-s1">nodes</span><span class="pl-kos">.</span><span class="pl-c1">length</span><span class="pl-kos">)</span> <span class="pl-k">return</span><span class="pl-kos">;</span>
+<pre lang="javascript" class="notranslate"><code class="notranslate">/* GmeekMermaid —— mermaid 图表自动检测、按需加载
+ * 作用域：config 的 script 只注入文章页/固定页；插件先查
+ *         div.highlight-source-mermaid（GitHub markdown API 对
+ *         ```mermaid 围栏块的高亮产物），没有图表立即退出，零开销。
+ * 有图表才动态加载 /mermaid.min.js（约 3.5MB，仅含图文章承担），
+ * 随后提取源码、按站点明暗主题渲染；切换主题自动重绘。
+ * 兼容旧的手动挂载（文章末行 JSON 自行引入 mermaid.min.js 的情形）：
+ * 全局 mermaid 已存在则直接渲染、不重复加载。
+ */
+(function () {
+    var nodes = document.querySelectorAll('div.highlight-source-mermaid');
+    if (!nodes.length) return;
 
-    <span class="pl-en">injectStyle</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    injectStyle();
 
-    <span class="pl-c">// 先于任何渲染把高亮块换成自己的容器，提取纯文本图表源码</span>
-    <span class="pl-k">var</span> <span class="pl-s1">blocks</span> <span class="pl-c1">=</span> <span class="pl-v">Array</span><span class="pl-kos">.</span><span class="pl-c1">prototype</span><span class="pl-kos">.</span><span class="pl-c1">map</span><span class="pl-kos">.</span><span class="pl-en">call</span><span class="pl-kos">(</span><span class="pl-s1">nodes</span><span class="pl-kos">,</span> <span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-s1">node</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-k">var</span> <span class="pl-s1">pre</span> <span class="pl-c1">=</span> <span class="pl-s1">node</span><span class="pl-kos">.</span><span class="pl-en">querySelector</span><span class="pl-kos">(</span><span class="pl-s">'pre'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-k">var</span> <span class="pl-s1">src</span> <span class="pl-c1">=</span> <span class="pl-kos">(</span><span class="pl-s1">pre</span> ? <span class="pl-s1">pre</span><span class="pl-kos">.</span><span class="pl-c1">textContent</span> : <span class="pl-s1">node</span><span class="pl-kos">.</span><span class="pl-c1">textContent</span><span class="pl-kos">)</span>
-            <span class="pl-kos">.</span><span class="pl-en">replace</span><span class="pl-kos">(</span><span class="pl-pds"><span class="pl-c1">/</span><span class="pl-cce">^</span><span class="pl-cce">\n</span><span class="pl-c1">+</span><span class="pl-c1">/</span></span><span class="pl-kos">,</span> <span class="pl-s">''</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">replace</span><span class="pl-kos">(</span><span class="pl-pds"><span class="pl-c1">/</span><span class="pl-cce">\n</span><span class="pl-c1">+</span><span class="pl-cce">$</span><span class="pl-c1">/</span></span><span class="pl-kos">,</span> <span class="pl-s">''</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-k">var</span> <span class="pl-s1">wrap</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">createElement</span><span class="pl-kos">(</span><span class="pl-s">'div'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-s1">wrap</span><span class="pl-kos">.</span><span class="pl-c1">className</span> <span class="pl-c1">=</span> <span class="pl-s">'mermaid-wrap'</span><span class="pl-kos">;</span>
-        <span class="pl-s1">node</span><span class="pl-kos">.</span><span class="pl-c1">parentNode</span><span class="pl-kos">.</span><span class="pl-en">replaceChild</span><span class="pl-kos">(</span><span class="pl-s1">wrap</span><span class="pl-kos">,</span> <span class="pl-s1">node</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-k">return</span> <span class="pl-kos">{</span> <span class="pl-c1">wrap</span>: <span class="pl-s1">wrap</span><span class="pl-kos">,</span> <span class="pl-c1">src</span>: <span class="pl-s1">src</span> <span class="pl-kos">}</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    // 先于任何渲染把高亮块换成自己的容器，提取纯文本图表源码
+    var blocks = Array.prototype.map.call(nodes, function (node) {
+        var pre = node.querySelector('pre');
+        var src = (pre ? pre.textContent : node.textContent)
+            .replace(/^\n+/, '').replace(/\n+$/, '');
+        var wrap = document.createElement('div');
+        wrap.className = 'mermaid-wrap';
+        node.parentNode.replaceChild(wrap, node);
+        return { wrap: wrap, src: src };
+    });
 
-    <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-smi">window</span><span class="pl-kos">.</span><span class="pl-c1">mermaid</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-en">boot</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span> <span class="pl-k">else</span> <span class="pl-kos">{</span>
-        <span class="pl-en">loadScript</span><span class="pl-kos">(</span><span class="pl-s">'/mermaid.min.js'</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">boot</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">catch</span><span class="pl-kos">(</span><span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-s1">e</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-            <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">error</span><span class="pl-kos">(</span><span class="pl-s">'GmeekMermaid: mermaid.min.js 加载失败'</span><span class="pl-kos">,</span> <span class="pl-s1">e</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span>
+    if (window.mermaid) {
+        boot();
+    } else {
+        loadScript('/mermaid.min.js').then(boot).catch(function (e) {
+            console.error('GmeekMermaid: mermaid.min.js 加载失败', e);
+        });
+    }
 
-    <span class="pl-k">function</span> <span class="pl-en">loadScript</span><span class="pl-kos">(</span><span class="pl-s1">src</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-k">return</span> <span class="pl-k">new</span> <span class="pl-v">Promise</span><span class="pl-kos">(</span><span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-s1">resolve</span><span class="pl-kos">,</span> <span class="pl-s1">reject</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-            <span class="pl-k">var</span> <span class="pl-s1">s</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">createElement</span><span class="pl-kos">(</span><span class="pl-s">'script'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-            <span class="pl-s1">s</span><span class="pl-kos">.</span><span class="pl-c1">src</span> <span class="pl-c1">=</span> <span class="pl-s1">src</span><span class="pl-kos">;</span>
-            <span class="pl-s1">s</span><span class="pl-kos">.</span><span class="pl-c1">onload</span> <span class="pl-c1">=</span> <span class="pl-s1">resolve</span><span class="pl-kos">;</span>
-            <span class="pl-s1">s</span><span class="pl-kos">.</span><span class="pl-en">onerror</span> <span class="pl-c1">=</span> <span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span> <span class="pl-s1">reject</span><span class="pl-kos">(</span><span class="pl-k">new</span> <span class="pl-v">Error</span><span class="pl-kos">(</span><span class="pl-s">'load fail: '</span> <span class="pl-c1">+</span> <span class="pl-s1">src</span><span class="pl-kos">)</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-kos">}</span><span class="pl-kos">;</span>
-            <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-c1">head</span><span class="pl-kos">.</span><span class="pl-en">appendChild</span><span class="pl-kos">(</span><span class="pl-s1">s</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span>
+    function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('load fail: ' + src)); };
+            document.head.appendChild(s);
+        });
+    }
 
-    <span class="pl-k">function</span> <span class="pl-en">injectStyle</span><span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">getElementById</span><span class="pl-kos">(</span><span class="pl-s">'gmeek-mermaid-style'</span><span class="pl-kos">)</span><span class="pl-kos">)</span> <span class="pl-k">return</span><span class="pl-kos">;</span>
-        <span class="pl-k">var</span> <span class="pl-s1">style</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">createElement</span><span class="pl-kos">(</span><span class="pl-s">'style'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-s1">style</span><span class="pl-kos">.</span><span class="pl-c1">id</span> <span class="pl-c1">=</span> <span class="pl-s">'gmeek-mermaid-style'</span><span class="pl-kos">;</span>
-        <span class="pl-s1">style</span><span class="pl-kos">.</span><span class="pl-c1">textContent</span> <span class="pl-c1">=</span> <span class="pl-s">'.mermaid-wrap{margin:18px 0;overflow-x:auto;}'</span><span class="pl-kos">;</span>
-        <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-c1">head</span><span class="pl-kos">.</span><span class="pl-en">appendChild</span><span class="pl-kos">(</span><span class="pl-s1">style</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span>
+    function injectStyle() {
+        if (document.getElementById('gmeek-mermaid-style')) return;
+        var style = document.createElement('style');
+        style.id = 'gmeek-mermaid-style';
+        style.textContent = '.mermaid-wrap{margin:18px 0;overflow-x:auto;}';
+        document.head.appendChild(style);
+    }
 
-    <span class="pl-k">function</span> <span class="pl-en">currentTheme</span><span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-k">return</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-c1">documentElement</span><span class="pl-kos">.</span><span class="pl-en">getAttribute</span><span class="pl-kos">(</span><span class="pl-s">'data-color-mode'</span><span class="pl-kos">)</span> <span class="pl-c1">===</span> <span class="pl-s">'dark'</span>
-            ? <span class="pl-s">'dark'</span> : <span class="pl-s">'default'</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span>
+    function currentTheme() {
+        return document.documentElement.getAttribute('data-color-mode') === 'dark'
+            ? 'dark' : 'default';
+    }
 
-    <span class="pl-k">var</span> <span class="pl-s1">rendering</span> <span class="pl-c1">=</span> <span class="pl-c1">false</span><span class="pl-kos">;</span>
-    <span class="pl-k">async</span> <span class="pl-k">function</span> <span class="pl-en">draw</span><span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">rendering</span><span class="pl-kos">)</span> <span class="pl-k">return</span><span class="pl-kos">;</span>
-        <span class="pl-s1">rendering</span> <span class="pl-c1">=</span> <span class="pl-c1">true</span><span class="pl-kos">;</span>
-        <span class="pl-s1">blocks</span><span class="pl-kos">.</span><span class="pl-en">forEach</span><span class="pl-kos">(</span><span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-s1">b</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-            <span class="pl-s1">b</span><span class="pl-kos">.</span><span class="pl-c1">wrap</span><span class="pl-kos">.</span><span class="pl-c1">innerHTML</span> <span class="pl-c1">=</span> <span class="pl-s">'&lt;pre class="mermaid"&gt;&lt;/pre&gt;'</span><span class="pl-kos">;</span>
-            <span class="pl-s1">b</span><span class="pl-kos">.</span><span class="pl-c1">wrap</span><span class="pl-kos">.</span><span class="pl-c1">firstChild</span><span class="pl-kos">.</span><span class="pl-c1">textContent</span> <span class="pl-c1">=</span> <span class="pl-s1">b</span><span class="pl-kos">.</span><span class="pl-c1">src</span><span class="pl-kos">;</span>
-        <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-s1">mermaid</span><span class="pl-kos">.</span><span class="pl-en">initialize</span><span class="pl-kos">(</span><span class="pl-kos">{</span>
-            <span class="pl-c1">startOnLoad</span>: <span class="pl-c1">false</span><span class="pl-kos">,</span>
-            <span class="pl-c1">theme</span>: <span class="pl-en">currentTheme</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">,</span>
-            <span class="pl-c1">securityLevel</span>: <span class="pl-s">'loose'</span><span class="pl-kos">,</span>
-            <span class="pl-c1">flowchart</span>: <span class="pl-kos">{</span> <span class="pl-c1">htmlLabels</span>: <span class="pl-c1">true</span><span class="pl-kos">,</span> <span class="pl-c1">useMaxWidth</span>: <span class="pl-c1">true</span> <span class="pl-kos">}</span>
-        <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-k">try</span> <span class="pl-kos">{</span>
-            <span class="pl-k">await</span> <span class="pl-s1">mermaid</span><span class="pl-kos">.</span><span class="pl-en">run</span><span class="pl-kos">(</span><span class="pl-kos">{</span> <span class="pl-c1">nodes</span>: <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">querySelectorAll</span><span class="pl-kos">(</span><span class="pl-s">'.mermaid-wrap .mermaid'</span><span class="pl-kos">)</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-kos">}</span> <span class="pl-k">catch</span> <span class="pl-kos">(</span><span class="pl-s1">e</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-            <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">error</span><span class="pl-kos">(</span><span class="pl-s">'GmeekMermaid render error:'</span><span class="pl-kos">,</span> <span class="pl-s1">e</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-kos">}</span>
-        <span class="pl-s1">rendering</span> <span class="pl-c1">=</span> <span class="pl-c1">false</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span>
+    var rendering = false;
+    async function draw() {
+        if (rendering) return;
+        rendering = true;
+        blocks.forEach(function (b) {
+            b.wrap.innerHTML = '&lt;pre class="mermaid"&gt;&lt;/pre&gt;';
+            b.wrap.firstChild.textContent = b.src;
+        });
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: currentTheme(),
+            securityLevel: 'loose',
+            flowchart: { htmlLabels: true, useMaxWidth: true }
+        });
+        try {
+            await mermaid.run({ nodes: document.querySelectorAll('.mermaid-wrap .mermaid') });
+        } catch (e) {
+            console.error('GmeekMermaid render error:', e);
+        }
+        rendering = false;
+    }
 
-    <span class="pl-k">function</span> <span class="pl-en">boot</span><span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
-        <span class="pl-en">draw</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-k">var</span> <span class="pl-s1">switchBtn</span> <span class="pl-c1">=</span> <span class="pl-smi">document</span><span class="pl-kos">.</span><span class="pl-en">querySelector</span><span class="pl-kos">(</span><span class="pl-s">'[title="切换主题"]'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-        <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">switchBtn</span><span class="pl-kos">)</span> <span class="pl-s1">switchBtn</span><span class="pl-kos">.</span><span class="pl-en">addEventListener</span><span class="pl-kos">(</span><span class="pl-s">'click'</span><span class="pl-kos">,</span> <span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span> <span class="pl-en">setTimeout</span><span class="pl-kos">(</span><span class="pl-s1">draw</span><span class="pl-kos">,</span> <span class="pl-c1">100</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
-    <span class="pl-kos">}</span>
-<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+    function boot() {
+        draw();
+        var switchBtn = document.querySelector('[title="切换主题"]');
+        if (switchBtn) switchBtn.addEventListener('click', function () { setTimeout(draw, 100); });
+    }
+})();
+</code></pre>
 <p>配置方面，只是在 config.json 的 <code class="notranslate">script</code> 字段末尾按老规矩拼上第八个 <code class="notranslate">&lt;script&gt;</code>，不碰模板、不碰构建器。</p>
 <h3>19 条桩断言，以及"红的常常是测试桩"</h3>
 <p>插件没法靠 curl 验证（HTML 里只有注入标签，逻辑跑在浏览器里），叶扬照例用 Node 的 vm 模块搭了一个浏览器桩做断言：伪造的 <code class="notranslate">document</code>、伪造的 script 标签、伪造的 mermaid 对象，一共 19 条，覆盖无图退出、动态加载时序、亮暗主题参数、多图一次 run、切换主题重绘、引擎加载失败与图表语法异常不炸页面等路径。</p>
@@ -307,9 +314,10 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <h2>五、意外收获：无标签 issue 是天然的"站内工单"</h2>
 <p>修复的代码改动走了本站一个正式 PR（<a href="https://github.com/yeyangchen2009/yeyangchen2009.github.io/pull/23" data-hovercard-type="pull_request" data-hovercard-url="/yeyangchen2009/yeyangchen2009.github.io/pull/23/hovercard">#23</a>），而记录这次事故的来龙去脉需要一个地方。叶扬没打算把排障日志写成文章刷读者的屏，于是新开了一个 issue（<a href="https://github.com/yeyangchen2009/yeyangchen2009.github.io/issues/22" data-hovercard-type="issue" data-hovercard-url="/yeyangchen2009/yeyangchen2009.github.io/issues/22/hovercard">#22</a>），<strong>故意一个标签都不打</strong>。</p>
 <p>这是读源码时就知道、这次第一次派上用场的冷知识：<code class="notranslate">addOnePostJson()</code> 的整个函数体都包在一个标签判断里——</p>
-<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">def</span> <span class="pl-en">addOnePostJson</span>(<span class="pl-s1">self</span>,<span class="pl-s1">issue</span>):
-    <span class="pl-k">if</span> <span class="pl-en">len</span>(<span class="pl-s1">issue</span>.<span class="pl-c1">labels</span>)<span class="pl-c1">&gt;=</span><span class="pl-c1">1</span>:
-        ...   <span class="pl-c"># 只有带标签的 issue 才会写入 postListJson、生成页面</span></pre></div>
+<pre lang="python" class="notranslate"><code class="notranslate">def addOnePostJson(self,issue):
+    if len(issue.labels)&gt;=1:
+        ...   # 只有带标签的 issue 才会写入 postListJson、生成页面
+</code></pre>
 <p>无标签的 issue 不生成页面、不进文章列表、不进 RSS、不进 sitemap，却是仓库里一个能写正文、能被 PR 用 <code class="notranslate">Closes #22</code> 自动关闭、能在时间线上留痕的正经 issue。拿它当<strong>站内工单 / CHANGELOG</strong> 再合适不过：#22 完整记录了现象、对比表、修复方案和验收标准，PR 合并后被自动关闭，干净利落。</p>
 <h2>六、红叉追凶：工单反而咬了构建器一口</h2>
 <p>但 #22 上线的瞬间，Actions 页面飘来一个红叉。日志很短：</p>
@@ -320,23 +328,25 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 KeyError: None
 </code></pre>
 <p><code class="notranslate">KeyError: None</code>——有人拿 <code class="notranslate">None</code> 当字典的键去查了。顺着第五节的源码往下想，答案呼之欲出：</p>
-<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">def</span> <span class="pl-en">runOne</span>(<span class="pl-s1">self</span>,<span class="pl-s1">number_str</span>):
-    <span class="pl-s1">issue</span><span class="pl-c1">=</span><span class="pl-s1">self</span>.<span class="pl-c1">repo</span>.<span class="pl-c1">get_issue</span>(<span class="pl-en">int</span>(<span class="pl-s1">number_str</span>))
-    <span class="pl-k">if</span> <span class="pl-s1">issue</span>.<span class="pl-c1">state</span> <span class="pl-c1">==</span> <span class="pl-s">"open"</span>:
-        <span class="pl-s1">listJsonName</span><span class="pl-c1">=</span><span class="pl-s1">self</span>.<span class="pl-c1">addOnePostJson</span>(<span class="pl-s1">issue</span>)          <span class="pl-c"># 无标签 issue → 返回 None</span>
-        <span class="pl-s1">self</span>.<span class="pl-c1">createPostHtml</span>(<span class="pl-s1">self</span>.<span class="pl-c1">blogBase</span>[<span class="pl-s1">listJsonName</span>][<span class="pl-s">"P"</span><span class="pl-c1">+</span><span class="pl-s1">number_str</span>])  <span class="pl-c"># blogBase[None] → 崩</span></pre></div>
+<pre lang="python" class="notranslate"><code class="notranslate">def runOne(self,number_str):
+    issue=self.repo.get_issue(int(number_str))
+    if issue.state == "open":
+        listJsonName=self.addOnePostJson(issue)          # 无标签 issue → 返回 None
+        self.createPostHtml(self.blogBase[listJsonName]["P"+number_str])  # blogBase[None] → 崩
+</code></pre>
 <p><code class="notranslate">addOnePostJson()</code> 对无标签 issue 隐式返回 <code class="notranslate">None</code>，而增量构建的 <code class="notranslate">runOne()</code> 拿到返回值不做判空，直接 <code class="notranslate">blogBase[None]</code>，必然抛异常。有意思的是<strong>全局重建为什么从来不崩</strong>：</p>
-<div class="highlight highlight-source-mermaid"><pre class="notranslate">%%<span class="pl-s1">{init<span class="pl-k">:</span> {<span class="pl-s"><span class="pl-pds">'</span>theme<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>dark<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>themeVariables<span class="pl-pds">'</span></span><span class="pl-k">:</span>{<span class="pl-s"><span class="pl-pds">'</span>background<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#0d1117<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>primaryColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#1f6feb<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>primaryTextColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#ffffff<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>primaryBorderColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#79c0ff<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>secondaryColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#21262d<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>tertiaryColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#30363d<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>lineColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#8b949e<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>textColor<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#e6edf3<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>clusterBkg<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#161b22<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>clusterBorder<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#58a6ff<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>edgeLabelBackground<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>#21262d<span class="pl-pds">'</span></span>,<span class="pl-s"><span class="pl-pds">'</span>fontSize<span class="pl-pds">'</span></span><span class="pl-k">:</span><span class="pl-s"><span class="pl-pds">'</span>15px<span class="pl-pds">'</span></span>}}}</span>%%
-<span class="pl-k">flowchart</span> <span class="pl-c1">TD</span>
-    <span class="pl-ent">E</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>issue opened / edited&lt;<span class="pl-ent">br</span>/&gt;（无标签，如本站 #22）<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span> <span class="pl-k">--&gt;</span> <span class="pl-ent">R</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>runOne 增量构建<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">R</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">A</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>listJsonName = addOnePostJson()<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">A</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">L</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">{</span></span><span class="pl-s"><span class="pl-pds">"</span>issue 带标签？<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">}</span></span></span>
-    <span class="pl-ent">L</span> <span class="pl-k">--&gt;</span><span class="pl-k">|</span><span class="pl-s">"否"</span><span class="pl-k">|</span> <span class="pl-ent">N</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>函数体整体跳过&lt;<span class="pl-ent">br</span>/&gt;隐式返回 None<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">N</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">K</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>blogBase 在 None 键上取文章&lt;<span class="pl-ent">br</span>/&gt;KeyError: None，Action 红叉<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">L</span> <span class="pl-k">--&gt;</span><span class="pl-k">|</span><span class="pl-s">"是"</span><span class="pl-k">|</span> <span class="pl-ent">OK</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>写入 postListJson&lt;<span class="pl-ent">br</span>/&gt;正常生成页面<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">D</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>workflow_dispatch / 每日 0 点定时<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span> <span class="pl-k">--&gt;</span> <span class="pl-ent">RA</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>runAll 全局重建<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">RA</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">A2</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>只调用 addOnePostJson()&lt;<span class="pl-ent">br</span>/&gt;返回值没人接<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span>
-    <span class="pl-ent">A2</span> <span class="pl-k">--&gt;</span> <span class="pl-ent">SK</span><span class="pl-s"><span class="pl-pds"><span class="pl-sg">[</span></span><span class="pl-s"><span class="pl-pds">"</span>无标签 issue 静默跳过&lt;<span class="pl-ent">br</span>/&gt;构建成功，页面也不缺东西<span class="pl-pds">"</span></span><span class="pl-pds"><span class="pl-sg">]</span></span></span></pre></div>
+<pre lang="mermaid" class="notranslate"><code class="notranslate">%%{init: {'theme':'dark','themeVariables':{'background':'#0d1117','primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#79c0ff','secondaryColor':'#21262d','tertiaryColor':'#30363d','lineColor':'#8b949e','textColor':'#e6edf3','clusterBkg':'#161b22','clusterBorder':'#58a6ff','edgeLabelBackground':'#21262d','fontSize':'15px'}}}%%
+flowchart TD
+    E["issue opened / edited&lt;br/&gt;（无标签，如本站 #22）"] --&gt; R["runOne 增量构建"]
+    R --&gt; A["listJsonName = addOnePostJson()"]
+    A --&gt; L{"issue 带标签？"}
+    L --&gt;|"否"| N["函数体整体跳过&lt;br/&gt;隐式返回 None"]
+    N --&gt; K["blogBase 在 None 键上取文章&lt;br/&gt;KeyError: None，Action 红叉"]
+    L --&gt;|"是"| OK["写入 postListJson&lt;br/&gt;正常生成页面"]
+    D["workflow_dispatch / 每日 0 点定时"] --&gt; RA["runAll 全局重建"]
+    RA --&gt; A2["只调用 addOnePostJson()&lt;br/&gt;返回值没人接"]
+    A2 --&gt; SK["无标签 issue 静默跳过&lt;br/&gt;构建成功，页面也不缺东西"]
+</code></pre>
 <p><code class="notranslate">runAll()</code> 只调用、不使用返回值，无标签 issue 被静默跳过，于是全局构建反而"自愈"了。影响面也因此很小：红叉只停留在那一次增量构建的日志里，站点产物一个字节都没坏（无标签 issue 本来就不该有页面）。但红叉毕竟吓人，而且每个拿无标签 issue 当工单用、或者只是手滑忘了贴标签的用户都会撞上。</p>
 <h3>先搜 issue，别重复报告</h3>
 <p>叶扬没有急着开新 issue，而是先搜了一圈上游，果然三个相关的坑都有人占了：</p>
@@ -373,10 +383,11 @@ KeyError: None
 <li>fork <code class="notranslate">Meekdai/Gmeek</code>，新建分支 <code class="notranslate">fix/runone-no-labels-keyerror</code>；</li>
 <li>给 <code class="notranslate">runOne</code> 加 3 行空值守卫，语义向 <code class="notranslate">runAll</code> 看齐——无标签 issue 打印一行日志并跳过：</li>
 </ol>
-<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-s1">listJsonName</span><span class="pl-c1">=</span><span class="pl-s1">self</span>.<span class="pl-c1">addOnePostJson</span>(<span class="pl-s1">issue</span>)
-<span class="pl-k">if</span> <span class="pl-s1">listJsonName</span> <span class="pl-c1">is</span> <span class="pl-c1">None</span>:
-    <span class="pl-en">print</span>(<span class="pl-s">"====== issue has no labels, skip ======"</span>)
-    <span class="pl-k">return</span></pre></div>
+<pre lang="python" class="notranslate"><code class="notranslate">listJsonName=self.addOnePostJson(issue)
+if listJsonName is None:
+    print("====== issue has no labels, skip ======")
+    return
+</code></pre>
 <ol start="3">
 <li><code class="notranslate">python -m py_compile</code> 过语法，再用桩实例（替换掉 repo 和三个 create 方法）验证三种情形：无标签 open issue 跳过且不崩、有标签 open issue 的构建调用顺序不变、closed issue 保持原行为；</li>
 <li>提交 PR：<a href="https://github.com/Meekdai/Gmeek/pull/319" data-hovercard-type="pull_request" data-hovercard-url="/Meekdai/Gmeek/pull/319/hovercard">Meekdai/Gmeek#319</a>，正文写清根因、复现、验证，<code class="notranslate">Closes #236</code>——合并后楼主的 issue 会被自动关闭。</li>
