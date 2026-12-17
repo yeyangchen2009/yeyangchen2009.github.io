@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html data-color-mode="light" data-dark-theme="dark" data-light-theme="light" lang="zh-CN">
+<head>
+    <meta content="text/html; charset=utf-8" http-equiv="content-type" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
+    <script src='/GmeekVercount.js'></script><script src='/plugins/GmeekPagefind.js'></script>
+    <link rel="icon" href="https://yeyangchen2009.github.io/favicon.svg"><script>
+        let theme = localStorage.getItem("meek_theme") || "light";
+        document.documentElement.setAttribute("data-color-mode", theme);
+    </script>
+<meta name="description" content="> A 系 AI 工作流第 13 篇。">
+<meta property="og:title" content="A13｜从安装到断点重跑：xfl bkt 原生行动营手册使用手册">
+<meta property="og:description" content="> A 系 AI 工作流第 13 篇。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://yeyangchen2009.github.io/post/212.html">
+<meta property="og:image" content="https://yeyangchen2009.github.io/og.png">
+<title>A13｜从安装到断点重跑：xfl bkt 原生行动营手册使用手册</title>
+<link href="//unpkg.com/@wooorm/starry-night@2.1.1/style/both.css" rel="stylesheet" />
+
+
+</head>
+<style>
+body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;padding: 45px;font-size: 16px;font-family: sans-serif;line-height: 1.25;}
+#header{display:flex;padding-bottom:8px;border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));margin-bottom: 16px;}
+#footer {margin-top:64px; text-align: center;font-size: small;}
+
+</style>
+
+<style>
+.postTitle{margin: auto 0;font-size:40px;font-weight:bold;}
+.title-right{display:flex;margin:auto 0 0 auto;}
+.title-right .circle{padding: 14px 16px;margin-right:8px;}
+#postBody{border-bottom: 1px solid var(--color-border-default);padding-bottom:36px;}
+#postBody hr{height:2px;}
+#cmButton{height:48px;margin-top:48px;}
+#comments{margin-top:64px;}
+.g-emoji{font-size:24px;}
+@media (max-width: 600px) {
+    body {padding: 8px;}
+    .postTitle{font-size:24px;}
+}
+.copy-feedback {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 50px;
+    color: var(--color-fg-on-emphasis);
+    background-color: var(--color-fg-muted);
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-size: 12px;
+}
+</style>
+
+
+
+
+<body>
+    <div id="header">
+<h1 class="postTitle">A13｜从安装到断点重跑：xfl bkt 原生行动营手册使用手册</h1>
+<div class="title-right">
+    <a href="https://yeyangchen2009.github.io" id="buttonHome" class="btn btn-invisible circle" title="首页">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathHome" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+    <a href="https://github.com/yeyangchen2009/yeyangchen2009.github.io/issues/212" target="_blank" class="btn btn-invisible circle" title="Issue">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathIssue" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+
+    <a class="btn btn-invisible circle" onclick="modeSwitch();" title="切换主题">
+        <svg class="octicon" width="16" height="16" >
+            <path id="themeSwitch" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+
+</div>
+</div>
+    <div id="content">
+<div class="markdown-body" id="postBody"><blockquote>
+<p>A 系 AI 工作流第 13 篇。<a href="/post/211.html">A12</a> 讲了 <code class="notranslate">bkt</code> 的渲染、续传和覆盖保护，这篇只讲日常操作：安装 Beta、登录、传链接、选择输出目录、重跑和排错。</p>
+</blockquote>
+<p><code class="notranslate">xfl bkt</code> 用来把本人已有权限的原生行动营手册下载成图文 Markdown。它只生成一个 <code class="notranslate">行动手册.md</code> 和一个 <code class="notranslate">images/</code> 目录，不保存接口 JSON，也不生成 HTML 文件。</p>
+<p>当前版本是 <code class="notranslate">0.2.0-beta.1</code>，只发布在 npm 的 <code class="notranslate">beta</code> 标签。直接执行 <code class="notranslate">npm install -g xf-lark</code> 仍会安装没有 <code class="notranslate">bkt</code> 的 <code class="notranslate">0.1.1</code>，所以安装时不能漏掉 <code class="notranslate">@beta</code>。</p>
+<h2>一、安装前确认环境</h2>
+<p>需要：</p>
+<ul>
+<li>Windows 10/11，或其他能运行 Node.js 与 Edge 的桌面环境；</li>
+<li>Node.js 22 或更高版本；</li>
+<li>本机 Microsoft Edge，也可以用 <code class="notranslate">--edge</code> 指定其他 Chromium 系浏览器；</li>
+<li>一个已经获得目标手册权限的账号。</li>
+</ul>
+<p>检查 Node.js：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">node --version</pre></div>
+<p>安装 Beta：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install -g xf-lark@beta
+xfl --version</pre></div>
+<p>输出应为：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">0.2.0-beta.1
+</code></pre>
+<p><code class="notranslate">xf-lark</code> 和 <code class="notranslate">xfl</code> 是同一个命令的两个名字，下面统一使用较短的 <code class="notranslate">xfl</code>。</p>
+<p>不想全局安装时，可以把包名和版本写全：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx --yes --package xf-lark@beta xfl --version
+npx --yes --package xf-lark@beta xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span></pre></div>
+<p><code class="notranslate">xfl doctor</code> 仍可检查 Node.js、Edge、目录可写等基础环境。它原先主要为 <code class="notranslate">get</code> 的扩展下载链路设计，<code class="notranslate">bkt</code> 是否有权限，最终仍以实际读取结果为准。</p>
+<h2>二、先登录自己的账号</h2>
+<p>执行：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl login <span class="pl-s"><span class="pl-pds">"</span>&lt;官方站点链接&gt;<span class="pl-pds">"</span></span></pre></div>
+<p>在弹出的 Edge 中由本人完成登录，然后回到终端按 Enter。工具只保存浏览器登录状态，不处理密码和验证码，也不会在文章或日志里打印 token、Cookie。</p>
+<p>默认登录态保存在：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">%USERPROFILE%/.xf-lark/storage/default.json
+</code></pre>
+<p>这个文件相当于访问凭证，不要发给别人，不要提交到 Git，也不要贴进公开 issue。其他电脑需要分别登录，不能共用某人的登录态。</p>
+<p>使用命名账号时，登录和下载都要带同一个 <code class="notranslate">--profile</code>：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl login <span class="pl-s"><span class="pl-pds">"</span>&lt;官方站点链接&gt;<span class="pl-pds">"</span></span> --profile work
+xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span> --profile work</pre></div>
+<p>也可以用 <code class="notranslate">--storage</code> 显式指定已有的兼容登录态文件。</p>
+<h2>三、链接和 campId 都能作为输入</h2>
+<p><code class="notranslate">bkt</code> 接受三类目标：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> 详情页链接</span>
+xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;官方行动营详情页链接&gt;<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 阅读器链接</span>
+xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;官方手册阅读器链接&gt;<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 裸 campId</span>
+xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地UUID&gt;<span class="pl-pds">"</span></span></pre></div>
+<p>链接直接从浏览器地址栏复制即可。工具只接受官方站点的 HTTPS 地址，不会把登录态发到任意第三方主机。公开场合分享命令时，建议把真实营地链接替换成占位符。</p>
+<p>一次下载多本：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接1&gt;<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接2&gt;<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接3&gt;<span class="pl-pds">"</span></span></pre></div>
+<p>多本任务串行执行。某一本失败后，终端会记录失败原因并继续后面的目标；只要有失败，最终退出码就是 1，不能只看到命令结束就认为全部成功。</p>
+<p>退出码可以用于脚本判断：全部成功为 <code class="notranslate">0</code>，存在下载失败为 <code class="notranslate">1</code>，参数错误为 <code class="notranslate">2</code>。例如没有传目标、给多本任务同时设置 <code class="notranslate">-o</code>，都会在开始下载前按参数错误退出。</p>
+<h2>四、默认输出位置与目录名</h2>
+<p>不传额外参数时，输出到当前工作目录：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">downloads/
+└─ bkt/
+   └─ &lt;手册标题&gt;/
+      ├─ 行动手册.md
+      └─ images/
+         ├─ &lt;图片ID&gt;.png
+         ├─ &lt;图片ID&gt;.jpg
+         └─ …
+</code></pre>
+<p>指定下载根目录：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span> --output-dir <span class="pl-s"><span class="pl-pds">"</span>F:/study<span class="pl-pds">"</span></span></pre></div>
+<p>此时目录为：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">F:/study/bkt/&lt;手册标题&gt;/
+</code></pre>
+<p>指定月份 <code class="notranslate">202612</code>：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span> --output-dir <span class="pl-s"><span class="pl-pds">"</span>F:/study<span class="pl-pds">"</span></span> --month 202612</pre></div>
+<p>此时 <code class="notranslate">bkt</code> 这一层会换成月份：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">F:/study/202612/&lt;手册标题&gt;/
+</code></pre>
+<p><code class="notranslate">-o</code> 在 <code class="notranslate">bkt</code> 中表示<strong>手册目录名</strong>，不是单个 Markdown 文件的词干：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span> -o <span class="pl-s"><span class="pl-pds">"</span>我的行动手册<span class="pl-pds">"</span></span></pre></div>
+<p>它会生成：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">downloads/bkt/我的行动手册/行动手册.md
+downloads/bkt/我的行动手册/images/
+</code></pre>
+<p><code class="notranslate">-o</code> 只能用于单本，可以和 <code class="notranslate">--output-dir</code> 一起使用。多本下载需要分别命名时，应拆成多次命令；统一更换存放位置则使用 <code class="notranslate">--output-dir</code>。</p>
+<h2>五、第一次运行与中断后重跑</h2>
+<p>图片较多时，首次运行会花一些时间。默认串行下载，图片之间保留约 1.5 秒间隔；遇到限流会按服务端提示等待，终端也会周期性显示新下载图片数量。</p>
+<p>如果中途失败，直接重跑同一条命令即可：</p>
+<ul>
+<li>已存在的非空同名图片会复用；</li>
+<li>只重新下载缺失图片；</li>
+<li>图片全部处理完成后才更新 <code class="notranslate">行动手册.md</code>；</li>
+<li>服务端要求等待过久时会主动停下，避免长时间挂着，稍后重跑即可。</li>
+</ul>
+<p>如果怀疑某张旧图片已经损坏，可以把对应图片移出 <code class="notranslate">images/</code>，再重新执行命令。当前复用逻辑主要检查文件是否存在且非空，不会逐张重新做完整性校验。</p>
+<p><code class="notranslate">--timeout</code> 可以调整网络请求等待时间，默认 300 秒：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span> --timeout 900</pre></div>
+<p>它不是整本手册的总完成时限。图片很多时，主要耗时仍在串行下载和限流等待。</p>
+<h2>六、自己的 Markdown 不会被静默覆盖</h2>
+<p>重跑时，只有带 <code class="notranslate">xfl bkt</code> 生成标记的 <code class="notranslate">行动手册.md</code> 才会被重新生成。</p>
+<p>如果目标目录里是用户自己写的同名文件，命令会拒绝覆盖。可以选择：</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> 换一个手册目录名</span>
+xfl bkt <span class="pl-s"><span class="pl-pds">"</span>&lt;营地链接&gt;<span class="pl-pds">"</span></span> -o <span class="pl-s"><span class="pl-pds">"</span>官网原版手册<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 或先把自己的笔记改成其他文件名，再重跑</span></pre></div>
+<p>同标题但属于另一个营地时，默认目录会追加 campId 前 8 位。手动使用 <code class="notranslate">-o</code> 指向已有目录时，工具也会检查生成文件中的营地标记，发现混入其他营地会拒绝写入。</p>
+<p>这些保护针对 <code class="notranslate">行动手册.md</code>，不会阻止程序向现有 <code class="notranslate">images/</code> 补充缺失图片。整理目录时，不要把不同营地的图片和 Markdown 随意合并。</p>
+<h2>七、下载完成后检查什么</h2>
+<p>先看终端中每一本的结果行：</p>
+<pre lang="text" class="notranslate"><code class="notranslate">OK → ...\行动手册.md（64 页，211 图；新下载 1，复用 210）
+</code></pre>
+<p>再打开 Markdown，重点抽查：</p>
+<ol>
+<li>目录能否跳到对应章节页；</li>
+<li>图片是否显示，尤其是表格和提示块中的图片；</li>
+<li>表格列数、多行单元格是否正常；</li>
+<li>作业卡是否出现在对应页；</li>
+<li>附件提示是否符合预期。</li>
+</ol>
+<p>输出目录没有 <code class="notranslate">xf-lark-report.md</code>，这是 <code class="notranslate">bkt</code> 与 <code class="notranslate">get</code>、<code class="notranslate">batch</code> 的区别之一。结果以终端汇总和实际文件为准，不会另外生成报告文件。</p>
+<p>Markdown 中的页锚点和表格换行使用少量行内 HTML，在支持 GFM 的 Obsidian、Typora、VS Code 或博客渲染器中通常可以正常显示。不同软件对行内 HTML 的限制不同，若目录跳转失效，可直接按章节标题阅读。</p>
+<h2>八、常见问题</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">bkt</code> 未知命令</td>
+<td>装的是 <code class="notranslate">latest</code> 稳定版</td>
+<td>执行 <code class="notranslate">npm install -g xf-lark@beta</code></td>
+</tr>
+<tr>
+<td>提示没有登录态</td>
+<td>尚未登录，或 <code class="notranslate">--profile</code> 不一致</td>
+<td>用同一 profile 重新登录</td>
+</tr>
+<tr>
+<td>401、403 或没有权限</td>
+<td>登录失效、账号未报名、手册未开放</td>
+<td>确认本人权限后重新登录，不尝试绕过</td>
+</tr>
+<tr>
+<td>返回的不是 JSON</td>
+<td>登录跳转或官网页面结构变化</td>
+<td>重新登录；仍失败时保留脱敏报错并反馈</td>
+</tr>
+<tr>
+<td>图片频繁限流</td>
+<td>下载过于集中，或网络环境触发限制</td>
+<td>停止并发任务，稍后重跑，已有图片会复用</td>
+</tr>
+<tr>
+<td>提示等待时间过长</td>
+<td>图片服务要求较久后重试</td>
+<td>等待一段时间再执行同一命令</td>
+</tr>
+<tr>
+<td>拒绝覆盖 <code class="notranslate">行动手册.md</code></td>
+<td>同名文件不是本工具生成</td>
+<td>改名保存笔记，或用 <code class="notranslate">-o</code> 换目录</td>
+</tr>
+<tr>
+<td>提示其他行动营</td>
+<td>同目录混入了不同 campId 的生成手册</td>
+<td>换新目录，不要混用营地文件</td>
+</tr>
+<tr>
+<td>找不到图片地址</td>
+<td>接口数据不完整或官网结构变化</td>
+<td>重跑确认；仍失败时反馈脱敏错误</td>
+</tr>
+<tr>
+<td>往期手册不能下载</td>
+<td>仍是飞书 docx，不是原生结构</td>
+<td>改用 <code class="notranslate">xfl get</code> 或 <code class="notranslate">xfl batch</code></td>
+</tr>
+<tr>
+<td>附件或视频没有下载</td>
+<td>首版只覆盖正文图片</td>
+<td>按文中提示到官网查看附件</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>九、权限与公开分享边界</h2>
+<p><code class="notranslate">bkt</code> 只读取当前账号可见的内容，不绕过登录、报名、验证码或风控，也不提交作业、不打卡。</p>
+<p>下载后的手册可能包含课程内容、内部链接和个人学习安排。自己阅读、做笔记没有问题，公开发布前仍要确认内容授权；反馈问题时，不要附上完整手册、真实营地链接、登录态文件或带签名的图片地址。</p>
+<p>目前 <code class="notranslate">bkt</code> 的范围是原生正式手册。预习手册、视频、附件和飞书 docx 不在这一版的统一下载范围内。Beta 阶段最需要验证的是不同营地的数据结构和真实网络环境，遇到问题时，一本可复现的脱敏样例比一句“下载失败”更有用。</p>
+<p>项目地址：</p>
+<ul>
+<li>npm：<a href="https://www.npmjs.com/package/xf-lark/v/0.2.0-beta.1" rel="nofollow">xf-lark Beta</a></li>
+<li>GitHub：<a href="https://github.com/yeyangchen2009/xf-lark">xf-lark</a></li>
+<li>技术复盘：<a href="/post/211.html">A12</a></li>
+<li>旧版文档下载手册：<a href="/post/210.html">A11</a></li>
+</ul></div>
+<div style="font-size:small;margin-top:8px;float:right;">✍️ 原创文章，转载请注明出处～叶扬谢谢你来过 ❤️</div>
+
+<button class="btn btn-block" type="button" onclick="openComments()" id="cmButton">评论</button>
+<div class="comments" id="comments"></div>
+
+</div>
+    <div id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="https://yeyangchen2009.github.io">叶扬的博客</a></div>
+<div id="footer2">
+    <span id="runday"></span><span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank">Gmeek</a></span>
+</div>
+
+<script>
+var now=new Date();
+document.getElementById("copyrightYear").innerHTML=now.getFullYear();
+
+if("09/13/2026"!=""){
+    var startSite=new Date("09/13/2026");
+    var diff=now.getTime()-startSite.getTime();
+    var diffDay=Math.floor(diff/(1000*60*60*24));
+    document.getElementById("runday").innerHTML="网站运行 "+diffDay+" 天"+" • ";
+}
+</script></div>
+</body>
+<script>
+var IconList={'sun': 'M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z', 'moon': 'M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z', 'sync': 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z', 'home': 'M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z', 'github': 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z', 'copy': 'M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z', 'check': 'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'};
+var utterancesLoad=0;
+
+let themeSettings={
+    "dark": ["dark","moon","#00f0ff","dark-blue"],
+    "light": ["light","sun","#ff5000","github-light"],
+    "auto": ["auto","sync","","preferred-color-scheme"]
+};
+function changeTheme(mode, icon, color, utheme){
+    document.documentElement.setAttribute("data-color-mode",mode);
+    document.getElementById("themeSwitch").setAttribute("d",value=IconList[icon]);
+    document.getElementById("themeSwitch").parentNode.style.color=color;
+    if(utterancesLoad==1){utterancesTheme(utheme);}
+}
+function modeSwitch(){
+    let currentMode=document.documentElement.getAttribute('data-color-mode');
+    let newMode = currentMode === "light" ? "dark" : currentMode === "dark" ? "auto" : "light";
+    localStorage.setItem("meek_theme", newMode);
+    if(themeSettings[newMode]){
+        changeTheme(...themeSettings[newMode]);
+    }
+}
+function utterancesTheme(theme){
+    const message={type:'set-theme',theme: theme};
+    const iframe=document.getElementsByClassName('utterances-frame')[0];
+    iframe.contentWindow.postMessage(message,'https://utteranc.es');
+}
+if(themeSettings[theme]){changeTheme(...themeSettings[theme]);}
+console.log("\n %c Gmeek last https://github.com/Meekdai/Gmeek \n","padding:5px 0;background:#02d81d;color:#fff");
+</script>
+
+<script>
+document.getElementById("pathHome").setAttribute("d",IconList["home"]);
+document.getElementById("pathIssue").setAttribute("d",IconList["github"]);
+
+
+
+function openComments(){
+    cm=document.getElementById("comments");
+    cmButton=document.getElementById("cmButton");
+    cmButton.disabled=true;
+    cmButton.innerHTML="loading";
+    span=document.createElement("span");
+    span.setAttribute("class","AnimatedEllipsis");
+    cmButton.appendChild(span);
+
+    script=document.createElement("script");
+    script.setAttribute("src","https://utteranc.es/client.js");
+    script.setAttribute("repo","yeyangchen2009/yeyangchen2009.github.io");
+    script.setAttribute("issue-term","title");
+    
+    if(localStorage.getItem("meek_theme")=="dark"){script.setAttribute("theme","dark-blue");}
+    else if(localStorage.getItem("meek_theme")=="light") {script.setAttribute("theme","github-light");}
+    else{script.setAttribute("theme","preferred-color-scheme");}
+    
+    script.setAttribute("crossorigin","anonymous");
+    script.setAttribute("async","");
+    cm.appendChild(script);
+
+    int=self.setInterval("iFrameLoading()",200);
+}
+
+function iFrameLoading(){
+    var utterances=document.getElementsByClassName('utterances');
+    if(utterances.length==1){
+        if(utterances[0].style.height!=""){
+            utterancesLoad=1;
+            int=window.clearInterval(int);
+            document.getElementById("cmButton").style.display="none";
+            console.log("utterances Load OK");
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const createClipboardHTML = (codeContent, additionalClasses = '') => `
+        <pre class="notranslate"><code class="notranslate">${codeContent}</code></pre>
+        <div class="clipboard-container position-absolute right-0 top-0 ${additionalClasses}">
+            <clipboard-copy class="ClipboardButton btn m-2 p-0" role="button" style="display: inherit;">
+                <svg height="16" width="16" class="octicon octicon-copy m-2"><path d="${IconList["copy"]}"></path></svg>
+                <svg height="16" width="16" class="octicon octicon-check color-fg-success m-2 d-none"><path d="${IconList["check"]}"></path></svg>
+            </clipboard-copy>
+            <div class="copy-feedback">Copied!</div>
+        </div>
+    `;
+
+    const handleCodeElements = (selector = '') => {
+        document.querySelectorAll(selector).forEach(codeElement => {
+            const codeContent = codeElement.innerHTML;
+            const newStructure = document.createElement('div');
+            newStructure.className = 'snippet-clipboard-content position-relative overflow-auto';
+            newStructure.innerHTML = createClipboardHTML(codeContent);
+
+            const parentElement = codeElement.parentElement;
+            if (selector.includes('highlight')) {
+                parentElement.insertBefore(newStructure, codeElement.nextSibling);
+                parentElement.removeChild(codeElement);
+            } else {
+                parentElement.parentElement.replaceChild(newStructure, parentElement);
+            }
+        });
+    };
+
+    handleCodeElements('pre.notranslate > code.notranslate');
+    handleCodeElements('div.highlight > pre.notranslate');
+
+    let currentFeedback = null;
+    document.querySelectorAll('clipboard-copy').forEach(copyButton => {
+        copyButton.addEventListener('click', () => {
+            const codeContent = copyButton.closest('.snippet-clipboard-content').innerText;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = codeContent;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            const copyIcon = copyButton.querySelector('.octicon-copy');
+            const checkIcon = copyButton.querySelector('.octicon-check');
+            const copyFeedback = copyButton.nextElementSibling;
+
+            if (currentFeedback && currentFeedback !== copyFeedback) {currentFeedback.style.display = 'none';}
+            currentFeedback = copyFeedback;
+
+            copyIcon.classList.add('d-none');
+            checkIcon.classList.remove('d-none');
+            copyFeedback.style.display = 'block';
+            copyButton.style.borderColor = 'var(--color-success-fg)';
+
+            setTimeout(() => {
+                copyIcon.classList.remove('d-none');
+                checkIcon.classList.add('d-none');
+                copyFeedback.style.display = 'none';
+                copyButton.style.borderColor = '';
+            }, 2000);
+        });
+    });
+});
+
+</script>
+<script src='/plugins/GmeekSEO.js'></script><script src='/plugins/GmeekTocBot.js'></script><script src='/plugins/lightbox.js'></script><script src='/plugins/GmeekPrevNext.js'></script><script src='/plugins/GmeekReadTime.js'></script><script src='/plugins/GmeekArchive.js'></script><script src='/plugins/GmeekExternal.js'></script><script src='/plugins/articletoc.js'></script><script src='/plugins/GmeekMermaid.js'></script><script src='/plugins/GmeekCast.js'></script>
+
+</html>
