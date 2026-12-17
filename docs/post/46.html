@@ -201,6 +201,18 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <td>✅</td>
 </tr>
 <tr>
+<td>A12</td>
+<td><a href="/post/211.html">TXT 丢掉的表格和图片位置，怎样补回来</a></td>
+<td>原生 blocks、sheet 表格、图片原位、限流续传、营地隔离与真实手册验收</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>A13</td>
+<td><a href="/post/212.html">从安装到断点重跑：xfl bkt 完整使用手册</a></td>
+<td>Beta 安装、登录、多目标、目录命名、图片复用、退出码与故障处理</td>
+<td>✅</td>
+</tr>
+<tr>
 <td>候选</td>
 <td>本地 whisper.cpp 部署手记</td>
 <td>模型选型、显存、中文识别质量、批量转写</td>
@@ -247,6 +259,12 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <li>
 <p><strong>2026-11-13 · <a href="/post/210.html">A11 xf-lark 文档下载与重跑手册</a></strong>：单篇与多篇直传、Markdown/JSON 双格式清单、月份过滤、SKIP、报告、临时文件和超时处理。</p>
 </li>
+<li>
+<p><strong>2026-12-17 · <a href="/post/211.html">A12 xfl bkt 原生手册导出复盘</a></strong>：从扁平 TXT 转向原生 pages/blocks；按 block ID 还原 898 处图片引用与 54 个表格，作业卡按 pageId 归位；串行下载、限流退避、图片复用、原子写入和跨营地覆盖保护。72 项测试通过、3 项 Edge 门禁跳过；三本真实手册共 140 页、898 图，npm Beta 包 50 文件约 822 kB。</p>
+</li>
+<li>
+<p><strong>2026-12-17 · <a href="/post/212.html">A13 xfl bkt 使用手册</a></strong>：<code class="notranslate">xf-lark@0.2.0-beta.1</code> 安装与 npx 用法、命名登录态、链接/campId、多本串行、月份与输出目录、<code class="notranslate">-o</code> 语义、断点重跑、退出码和常见故障；明确只覆盖原生正式手册，飞书 docx 继续走 get/batch。</p>
+</li>
 </ul>
 <h2>五、边界与读法</h2>
 <ul>
@@ -254,7 +272,7 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <li>每篇独立可读，但按编号读体验最好——A03 的转写产物会直接接进 A01 的清洗规则，是同一条管线的上下游。</li>
 <li>叶扬是写前后端和数据库的程序员，类比默认面向同行；不写代码的读者记住每篇里那句大白话版即可，不影响主线。</li>
 </ul>
-<p>A06–A08 是 CLI 工具的发布与故障复盘，A09–A11 是配套的详细使用手册。三篇教程已发布：<a href="/post/208.html">A09 cdp-shot</a>、<a href="/post/209.html">A10 xf-video</a>、<a href="/post/210.html">A11 xf-lark</a>。复盘回答“为什么这样做”，教程回答“日常怎样用、失败怎样收尾”。候选池仍不承诺顺序，等有真实数据和真实坑再升级成正式编号。</p></div>
+<p>A06–A08 是 CLI 工具的发布与故障复盘，A09–A11 是配套的详细使用手册；A12–A13 延续“复盘＋手册”的组合，把 xf-lark 从飞书 docx 扩展到原生行动营手册。使用手册已发布：<a href="/post/208.html">A09 cdp-shot</a>、<a href="/post/209.html">A10 xf-video</a>、<a href="/post/210.html">A11 xf-lark get/batch</a>、<a href="/post/212.html">A13 bkt</a>；技术复盘见 <a href="/post/211.html">A12</a>。其中 bkt 仍是 <code class="notranslate">0.2.0-beta.1</code>，npm <code class="notranslate">latest</code> 继续保留 <code class="notranslate">0.1.1</code>，稳定版用户不会自动获得 Beta 功能。复盘回答“为什么这样做”，教程回答“日常怎样用、失败怎样收尾”。候选池仍不承诺顺序，等有真实数据和真实坑再升级成正式编号。</p></div>
 <div style="font-size:small;margin-top:8px;float:right;">✍️ 原创文章，转载请注明出处～叶扬谢谢你来过 ❤️</div>
 
 <button class="btn btn-block" type="button" onclick="openComments()" id="cmButton">评论</button>
