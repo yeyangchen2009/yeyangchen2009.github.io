@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://yeyangchen2009.github.io/post/210.html">
 <meta property="og:image" content="https://yeyangchen2009.github.io/og.png">
 <title>A11｜从一篇到一整月：xf-lark 文档下载、清单与重跑手册</title>
-<link href="//unpkg.com/@wooorm/starry-night@2.1.1/style/both.css" rel="stylesheet" />
+
 
 
 </head>
@@ -41,17 +41,7 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
     body {padding: 8px;}
     .postTitle{font-size:24px;}
 }
-.copy-feedback {
-    display: none;
-    position: absolute;
-    top: 10px;
-    right: 50px;
-    color: var(--color-fg-on-emphasis);
-    background-color: var(--color-fg-muted);
-    border-radius: 3px;
-    padding: 5px 8px;
-    font-size: 12px;
-}
+
 </style>
 
 
@@ -90,22 +80,27 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <p>工具依靠包内固定版本的 Cloud Document Converter 扩展完成转换，运行时会打开有头 Edge。看到浏览器弹窗不是异常，恰恰是正常工作环境。</p>
 <h2>一、安装后先预检，不急着登录</h2>
 <p>运行前提是 Windows 10/11、Node.js 22 或更高版本、本机 Microsoft Edge。FFmpeg 不参与这个工具，文档 ZIP 也不需要额外安装解压软件才能下载。</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">node --version
+<pre lang="bash" class="notranslate"><code class="notranslate">node --version
 npm install -g xf-lark@0.1.1
 xfl --version
-xfl doctor</pre></div>
+xfl doctor
+</code></pre>
 <p>免全局安装时，包名、版本和短命令都要写全：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">npx --yes --package xf-lark@0.1.1 xfl doctor</pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">npx --yes --package xf-lark@0.1.1 xfl doctor
+</code></pre>
 <p><code class="notranslate">xf-lark</code> 和 <code class="notranslate">xfl</code> 等价，下面统一写 <code class="notranslate">xfl</code>。</p>
 <p><code class="notranslate">doctor</code> 检查 Node.js、包内扩展资产、有头 Edge 加载、目录可写和临时目录等硬性条件，同时软提示登录态是否可用。尚未登录时出现“未发现可用登录态”只是提醒，不代表环境预检失败。</p>
 <p>输出目录也可以一起检查：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl doctor --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl doctor --output-dir 'F:/doc-archive'
+</code></pre>
 <p>如果 Edge 安装在非标准位置：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl doctor --edge <span class="pl-s"><span class="pl-pds">'</span>C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl doctor --edge 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+</code></pre>
 <p><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/yeyangchen2009/yeyangchen2009.github.io/main/static/npm-cli/xf-lark-architecture.png"><img src="https://raw.githubusercontent.com/yeyangchen2009/yeyangchen2009.github.io/main/static/npm-cli/xf-lark-architecture.png" alt="xf-lark 的 Node、CDP、扩展和页面导出链路" style="max-width: 100%;"></a></p>
 <h2>二、登录要按 Enter 保存，别提前关窗口</h2>
 <p>把当前工具支持的完整飞书文档链接传给 <code class="notranslate">login</code>：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl login <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&gt;<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl login '&lt;飞书文档链接&gt;'
+</code></pre>
 <p>这里的占位符要换成浏览器打开文档时地址栏里的完整地址，不是随便一个飞书首页或普通网页。公开示例不写真实文档 token。</p>
 <p>Edge 弹出后，由本人完成登录，然后<strong>回到终端按 Enter</strong>。工具此时才会读取浏览器状态并落盘。登录窗口用于完成站点登录，不保证直接落在传入的具体文档页。与 <code class="notranslate">xf-video</code> 不同，直接提前关闭 <code class="notranslate">xf-lark</code> 的登录窗口会按“登录态未保存”报错，需要重新执行。</p>
 <p>默认登录态保存到：</p>
@@ -113,50 +108,58 @@ xfl doctor</pre></div>
 </code></pre>
 <p>终端只报告 Cookie 数量和 localStorage 键数量，不打印具体值。登录态按 bearer token 级敏感数据管理，目录和文件会设置受限权限，但 Windows 上还要结合实际 ACL 理解，不要把 mode 数字当成全部安全边界。</p>
 <p>使用命名 profile 区分账号：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl login <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&gt;<span class="pl-pds">'</span></span> --profile work
-xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&gt;<span class="pl-pds">'</span></span> --profile work</pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl login '&lt;飞书文档链接&gt;' --profile work
+xfl get '&lt;飞书文档链接&gt;' --profile work
+</code></pre>
 <p>对应文件变为 <code class="notranslate">.xf-lark/storage/work.json</code>。下载时的 <code class="notranslate">--profile</code> 必须与登录时一致。</p>
 <p>已有兼容登录态文件时，也可以显式传入：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&gt;<span class="pl-pds">'</span></span> --storage <span class="pl-s"><span class="pl-pds">'</span>F:/private-storage/doc-state.json<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl get '&lt;飞书文档链接&gt;' --storage 'F:/private-storage/doc-state.json'
+</code></pre>
 <p>工具兼容 Playwright storageState 和历史 Python 版的扁平 <code class="notranslate">{cookies, localStorage}</code> 格式，<code class="notranslate">login</code> 新写入的是原生格式。这个文件同样不进 Git、不上传、不贴入 issue。</p>
 <h2>三、单篇与多篇直传：先弄清输出目录</h2>
 <p>下载一篇：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&gt;<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl get '&lt;飞书文档链接&gt;'
+</code></pre>
 <p>默认落到当前工作目录下：</p>
 <pre lang="text" class="notranslate"><code class="notranslate">downloads/direct/
 </code></pre>
 <p>一次传多篇，任务会串行执行：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接1&gt;<span class="pl-pds">'</span></span> <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接2&gt;<span class="pl-pds">'</span></span> \
-  --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl get '&lt;飞书文档链接1&gt;' '&lt;飞书文档链接2&gt;' \
+  --output-dir 'F:/doc-archive'
+</code></pre>
 <p>指定月份目录：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接1&gt;<span class="pl-pds">'</span></span> <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接2&gt;<span class="pl-pds">'</span></span> \
-  --month 202611 --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl get '&lt;飞书文档链接1&gt;' '&lt;飞书文档链接2&gt;' \
+  --month 202611 --output-dir 'F:/doc-archive'
+</code></pre>
 <p>这时输出进入：</p>
 <pre lang="text" class="notranslate"><code class="notranslate">F:/doc-archive/202611/
 </code></pre>
 <p>单篇可以自定义文件名词干：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&gt;<span class="pl-pds">'</span></span> \
-  -o <span class="pl-s"><span class="pl-pds">'</span>飞书文档转换手册<span class="pl-pds">'</span></span> --profile default</pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl get '&lt;飞书文档链接&gt;' \
+  -o '飞书文档转换手册' --profile default
+</code></pre>
 <p><code class="notranslate">-o</code> 只传词干，不写 <code class="notranslate">.zip</code> 或 <code class="notranslate">.md</code>，最终扩展名以浏览器实际产物为准。它只支持单个链接，也不能与 <code class="notranslate">--output-dir</code> 同时使用。多篇需要统一目录时用 <code class="notranslate">--output-dir</code>，需要稳定命名时用清单。</p>
 <h3>同名文件不一定代表同一篇文档</h3>
 <p>直传模式默认采用浏览器建议的文件名。不同链接如果产生同名文件，第二个会按 <code class="notranslate">&lt;词干&gt;_&lt;行动营ID前8&gt;</code> 改名，继续冲突再追加序号。</p>
 <p>所以，直传重跑不等于按 URL 自动去重。需要利用既有文件跳过重复任务时，应使用带 <code class="notranslate">name</code> 的清单条目，让它进入稳定的命名与 SKIP 体系。</p>
 <h2>四、Markdown 清单：格式不是自由排版</h2>
 <p>手册总表可以直接沿用下面的结构：</p>
-<div class="highlight highlight-text-md"><pre class="notranslate"><span class="pl-mh">## <span class="pl-en">202611破局行动</span></span>
+<pre lang="markdown" class="notranslate"><code class="notranslate">## 202611破局行动
 
-<span class="pl-mh">### <span class="pl-en">示例手册一-1</span></span>
-<span class="pl-v">-</span> 行动手册: &lt;飞书文档链接1&gt;
+### 示例手册一-1
+- 行动手册: &lt;飞书文档链接1&gt;
 
-<span class="pl-mh">### <span class="pl-en">示例手册二-2</span></span>
-<span class="pl-v">-</span> 行动手册: &lt;飞书文档链接2&gt;
+### 示例手册二-2
+- 行动手册: &lt;飞书文档链接2&gt;
 
-<span class="pl-mh">## <span class="pl-en">202612破局行动</span></span>
+## 202612破局行动
 
-<span class="pl-mh">### <span class="pl-en">示例手册三-1</span></span>
-<span class="pl-v">-</span> 行动手册: &lt;飞书文档链接3&gt;</pre></div>
+### 示例手册三-1
+- 行动手册: &lt;飞书文档链接3&gt;
+</code></pre>
 <p>执行：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl batch handbook.md --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl batch handbook.md --output-dir 'F:/doc-archive'
+</code></pre>
 <p>这三行各有职责：</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
@@ -186,23 +189,26 @@ xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&g
 </table></markdown-accessiblity-table>
 <p>这里不是“只要 Markdown 里有链接就能识别”。月份标题、条目标题和 <code class="notranslate">行动手册</code> 行组成一个严格的三正则状态机。把链接放到月份标题之前，旧 Python 版可能静默漏掉，当前版本会明确指出行号。</p>
 <p>只处理某个月：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl batch handbook.md --month 202611 \
-  --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl batch handbook.md --month 202611 \
+  --output-dir 'F:/doc-archive'
+</code></pre>
 <p><code class="notranslate">--month</code> 也接受带连字符的写法，内部会去掉 <code class="notranslate">-</code>，但清单标题仍应保持 <code class="notranslate">YYYYMM</code> 六位月份格式。</p>
 <h2>五、JSON 清单：<code class="notranslate">name</code> 会改变条目语义</h2>
 <p>JSON 适合脚本生成和精确控制：</p>
-<div class="highlight highlight-source-json"><pre class="notranslate">[
+<pre lang="json" class="notranslate"><code class="notranslate">[
   {
-    <span class="pl-ent">"url"</span>: <span class="pl-s"><span class="pl-pds">"</span>&lt;飞书文档链接1&gt;<span class="pl-pds">"</span></span>
+    "url": "&lt;飞书文档链接1&gt;"
   },
   {
-    <span class="pl-ent">"url"</span>: <span class="pl-s"><span class="pl-pds">"</span>&lt;飞书文档链接2&gt;<span class="pl-pds">"</span></span>,
-    <span class="pl-ent">"name"</span>: <span class="pl-s"><span class="pl-pds">"</span>手册二<span class="pl-pds">"</span></span>,
-    <span class="pl-ent">"month"</span>: <span class="pl-s"><span class="pl-pds">"</span>202611<span class="pl-pds">"</span></span>
+    "url": "&lt;飞书文档链接2&gt;",
+    "name": "手册二",
+    "month": "202611"
   }
-]</pre></div>
+]
+</code></pre>
 <p>执行：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl batch jobs.json --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span></pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl batch jobs.json --output-dir 'F:/doc-archive'
+</code></pre>
 <p>顶层必须是数组，每项只接受 <code class="notranslate">url</code>、<code class="notranslate">name</code>、<code class="notranslate">month</code> 三个字段。多写一个 <code class="notranslate">title</code> 或 <code class="notranslate">note</code> 会直接报未知字段，不会悄悄忽略。</p>
 <p><code class="notranslate">name</code> 不是普通的显示备注：</p>
 <markdown-accessiblity-table><table role="table">
@@ -232,11 +238,13 @@ xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&g
 <p><code class="notranslate">month</code> 必须是 <code class="notranslate">YYYYMM</code> 六位月份。带 <code class="notranslate">name</code> 的 JSON 条目与 Markdown 清单条目采用同一套稳定命名逻辑，不再被误判为直传任务。</p>
 <h2>六、先过滤月份，再做 offset 和 limit</h2>
 <p>大批量运行前，先用一条任务验证清单和登录态：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl batch handbook.md --month 202611 --offset 0 --limit 1 \
-  --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span> --profile default</pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl batch handbook.md --month 202611 --offset 0 --limit 1 \
+  --output-dir 'F:/doc-archive' --profile default
+</code></pre>
 <p>再跑该月接下来的两条：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl batch handbook.md --month 202611 --offset 1 --limit 2 \
-  --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span> --profile default</pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl batch handbook.md --month 202611 --offset 1 --limit 2 \
+  --output-dir 'F:/doc-archive' --profile default
+</code></pre>
 <p>处理顺序是：</p>
 <ol>
 <li>读取并解析完整清单；</li>
@@ -303,8 +311,9 @@ xfl get <span class="pl-s"><span class="pl-pds">'</span>&lt;飞书文档链接&g
 <p>扩展 service worker 的发现同时使用查存量、事件监听和 250 毫秒轮询，总等待预算 15 秒。导航和点击有 30 秒上限，关闭有 10 秒上限，避免某个浏览器调用没有回应时整批无限等待。</p>
 <h2>十、超时、权限与登录态分别怎样处理</h2>
 <p>单篇下载等待与落盘的默认预算是 300 秒。图片很多、文档很大时，可以提高：</p>
-<div class="highlight highlight-source-shell"><pre class="notranslate">xfl batch jobs.json --timeout 900 \
-  --output-dir <span class="pl-s"><span class="pl-pds">'</span>F:/doc-archive<span class="pl-pds">'</span></span> --profile default</pre></div>
+<pre lang="bash" class="notranslate"><code class="notranslate">xfl batch jobs.json --timeout 900 \
+  --output-dir 'F:/doc-archive' --profile default
+</code></pre>
 <p>超时后会取消当前条目、记录失败并继续后续任务。它不是保证大文档一定能在 900 秒内完成，而是给异常等待一个可恢复的终点。</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
@@ -427,7 +436,7 @@ if("09/13/2026"!=""){
 </script></div>
 </body>
 <script>
-var IconList={'sun': 'M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z', 'moon': 'M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z', 'sync': 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z', 'home': 'M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z', 'github': 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z', 'copy': 'M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z', 'check': 'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'};
+var IconList={'sun': 'M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z', 'moon': 'M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z', 'sync': 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z', 'home': 'M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z', 'github': 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'};
 var utterancesLoad=0;
 
 let themeSettings={
@@ -501,70 +510,7 @@ function iFrameLoading(){
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const createClipboardHTML = (codeContent, additionalClasses = '') => `
-        <pre class="notranslate"><code class="notranslate">${codeContent}</code></pre>
-        <div class="clipboard-container position-absolute right-0 top-0 ${additionalClasses}">
-            <clipboard-copy class="ClipboardButton btn m-2 p-0" role="button" style="display: inherit;">
-                <svg height="16" width="16" class="octicon octicon-copy m-2"><path d="${IconList["copy"]}"></path></svg>
-                <svg height="16" width="16" class="octicon octicon-check color-fg-success m-2 d-none"><path d="${IconList["check"]}"></path></svg>
-            </clipboard-copy>
-            <div class="copy-feedback">Copied!</div>
-        </div>
-    `;
 
-    const handleCodeElements = (selector = '') => {
-        document.querySelectorAll(selector).forEach(codeElement => {
-            const codeContent = codeElement.innerHTML;
-            const newStructure = document.createElement('div');
-            newStructure.className = 'snippet-clipboard-content position-relative overflow-auto';
-            newStructure.innerHTML = createClipboardHTML(codeContent);
-
-            const parentElement = codeElement.parentElement;
-            if (selector.includes('highlight')) {
-                parentElement.insertBefore(newStructure, codeElement.nextSibling);
-                parentElement.removeChild(codeElement);
-            } else {
-                parentElement.parentElement.replaceChild(newStructure, parentElement);
-            }
-        });
-    };
-
-    handleCodeElements('pre.notranslate > code.notranslate');
-    handleCodeElements('div.highlight > pre.notranslate');
-
-    let currentFeedback = null;
-    document.querySelectorAll('clipboard-copy').forEach(copyButton => {
-        copyButton.addEventListener('click', () => {
-            const codeContent = copyButton.closest('.snippet-clipboard-content').innerText;
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = codeContent;
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempTextArea);
-
-            const copyIcon = copyButton.querySelector('.octicon-copy');
-            const checkIcon = copyButton.querySelector('.octicon-check');
-            const copyFeedback = copyButton.nextElementSibling;
-
-            if (currentFeedback && currentFeedback !== copyFeedback) {currentFeedback.style.display = 'none';}
-            currentFeedback = copyFeedback;
-
-            copyIcon.classList.add('d-none');
-            checkIcon.classList.remove('d-none');
-            copyFeedback.style.display = 'block';
-            copyButton.style.borderColor = 'var(--color-success-fg)';
-
-            setTimeout(() => {
-                copyIcon.classList.remove('d-none');
-                checkIcon.classList.add('d-none');
-                copyFeedback.style.display = 'none';
-                copyButton.style.borderColor = '';
-            }, 2000);
-        });
-    });
-});
 
 </script>
 <script src='/plugins/GmeekSEO.js'></script><script src='/plugins/GmeekTocBot.js'></script><script src='/plugins/lightbox.js'></script><script src='/plugins/GmeekPrevNext.js'></script><script src='/plugins/GmeekReadTime.js'></script><script src='/plugins/GmeekArchive.js'></script><script src='/plugins/GmeekExternal.js'></script><script src='/plugins/articletoc.js'></script><script src='/plugins/GmeekMermaid.js'></script><script src='/plugins/GmeekCast.js'></script>
